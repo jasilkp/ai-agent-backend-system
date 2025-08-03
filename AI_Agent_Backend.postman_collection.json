@@ -1,0 +1,344 @@
+{
+	"info": {
+		"_postman_id": "ai-agent-backend-collection",
+		"name": "AI Agent Backend API",
+		"description": "Complete API collection for the AI Agent Backend system that manages Facebook content for businesses.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Health Check",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/health",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"health"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Business Analysis",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"website_url\": \"https://www.goldsgym.com\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/business/analyze",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"business",
+						"analyze"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Industry News",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"industry\": \"fitness\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/news/industry",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"news",
+						"industry"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Generate Content",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"business_profile\": {\n    \"name\": \"FitLife Gym\",\n    \"industry\": \"fitness\",\n    \"services\": [\"Personal Training\", \"Group Classes\", \"Nutrition Coaching\"],\n    \"tone_of_voice\": \"energetic\"\n  },\n  \"industry_news\": [\n    \"New Study Shows Benefits of Morning Workouts\",\n    \"Fitness Industry Sees 15% Growth in Q3\"\n  ],\n  \"preferences\": {\n    \"tone\": \"energetic\",\n    \"post_type\": \"tip\",\n    \"frequency\": 3\n  }\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/content/generate",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"content",
+						"generate"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Weekly Planner",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"posts\": [\n    {\n      \"id\": \"post_1\",\n      \"content\": \"Hey friends! 💡 Here's a little tip we love: Consistency is key to achieving your goals. Hope this helps! - FitLife Gym\",\n      \"type\": \"tip\"\n    },\n    {\n      \"id\": \"post_2\",\n      \"content\": \"🎯 Special Offer Alert! FitLife Gym is excited to announce our latest Personal Training promotion. Don't miss out on this exclusive opportunity!\",\n      \"type\": \"promo\"\n    },\n    {\n      \"id\": \"post_3\",\n      \"content\": \"Hey everyone! 👋 FitLife Gym has some exciting news: new improvements to our services. We're so excited to share this with you!\",\n      \"type\": \"update\"\n    }\n  ],\n  \"frequency\": 3,\n  \"preferred_days\": [\"Monday\", \"Wednesday\", \"Friday\"]\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/planner/weekly",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"planner",
+						"weekly"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Get Scheduled Posts",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/posts?week_start=2024-01-15",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"posts"
+					],
+					"query": [
+						{
+							"key": "week_start",
+							"value": "2024-01-15"
+						}
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Update Post",
+			"request": {
+				"method": "PUT",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"content\": \"Updated post content with new information\",\n  \"post_type\": \"promo\",\n  \"scheduled_date\": \"2024-01-16\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/posts/post_1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"posts",
+						"post_1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Delete Post",
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "http://localhost:5000/api/posts/post_1",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"posts",
+						"post_1"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Connect Facebook Page",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"page_name\": \"My Business Page\",\n  \"page_id\": \"123456789\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/facebook/connect",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"facebook",
+						"connect"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Publish to Facebook",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"content\": \"🎉 Exciting news from our team! We're thrilled to share our latest fitness tips and exclusive offers with our amazing community. Stay tuned for more updates! 💪\",\n  \"page_id\": \"123456789\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/facebook/publish",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"facebook",
+						"publish"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "Complete Flow Test",
+			"request": {
+				"method": "POST",
+				"header": [
+					{
+						"key": "Content-Type",
+						"value": "application/json"
+					}
+				],
+				"body": {
+					"mode": "raw",
+					"raw": "{\n  \"website_url\": \"https://www.goldsgym.com\",\n  \"page_name\": \"Test Business Page\"\n}"
+				},
+				"url": {
+					"raw": "http://localhost:5000/api/test/complete-flow",
+					"protocol": "http",
+					"host": [
+						"localhost"
+					],
+					"port": "5000",
+					"path": [
+						"api",
+						"test",
+						"complete-flow"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5000",
+			"type": "string"
+		}
+	]
+} 

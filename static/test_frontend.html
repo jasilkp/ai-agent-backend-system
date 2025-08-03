@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent Backend Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+            overflow-x: hidden;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 1px solid #e1e5e9;
+            border-radius: 10px;
+            background: #f8f9fa;
+            overflow: hidden;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .result h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .result pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                max-width: 95%;
+                margin: 10px auto;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .section {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤖 AI Agent Backend Tester</h1>
+            <p>Test the complete Facebook content management system</p>
+        </div>
+
+        <div class="content">
+            <!-- Quick Test Section -->
+            <div class="section">
+                <h2>🚀 Quick Complete Flow Test</h2>
+                <div class="form-group">
+                    <label for="quickWebsite">Business Website URL:</label>
+                    <input type="url" id="quickWebsite" placeholder="https://example.com" value="https://www.goldsgym.com">
+                </div>
+                <div class="form-group">
+                    <label for="quickPageName">Facebook Page Name:</label>
+                    <input type="text" id="quickPageName" placeholder="My Business Page" value="Test Business Page">
+                </div>
+                <button onclick="testCompleteFlow()">Test Complete Flow</button>
+                <div id="quickResult" class="result" style="display: none;"></div>
+            </div>
+
+            <!-- Individual API Tests -->
+            <div class="grid">
+                <!-- Business Analysis -->
+                <div class="section">
+                    <h2>🏢 Business Analysis</h2>
+                    <div class="form-group">
+                        <label for="businessUrl">Website URL:</label>
+                        <input type="url" id="businessUrl" placeholder="https://example.com" value="https://www.goldsgym.com">
+                    </div>
+                    <button onclick="analyzeBusiness()">Analyze Business</button>
+                    <div id="businessResult" class="result" style="display: none;"></div>
+                </div>
+
+                <!-- Industry News -->
+                <div class="section">
+                    <h2>📰 Industry News</h2>
+                    <div class="form-group">
+                        <label for="industry">Industry:</label>
+                        <select id="industry">
+                            <option value="fitness">Fitness</option>
+                            <option value="beauty">Beauty</option>
+                            <option value="food">Food & Restaurant</option>
+                            <option value="retail">Retail</option>
+                            <option value="healthcare">Healthcare</option>
+                        </select>
+                    </div>
+                    <button onclick="getIndustryNews()">Get News</button>
+                    <div id="newsResult" class="result" style="display: none;"></div>
+                </div>
+
+                <!-- Content Generation -->
+                <div class="section">
+                    <h2>✍️ Content Generation</h2>
+                    <div class="form-group">
+                        <label for="businessName">Business Name:</label>
+                        <input type="text" id="businessName" placeholder="My Business" value="FitLife Gym">
+                    </div>
+                    <div class="form-group">
+                        <label for="contentTone">Tone:</label>
+                        <select id="contentTone">
+                            <option value="professional">Professional</option>
+                            <option value="friendly">Friendly</option>
+                            <option value="witty">Witty</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="contentType">Post Type:</label>
+                        <select id="contentType">
+                            <option value="tip">Tip</option>
+                            <option value="promo">Promotional</option>
+                            <option value="update">Update</option>
+                        </select>
+                    </div>
+                    <button onclick="generateContent()">Generate Content</button>
+                    <div id="contentResult" class="result" style="display: none;"></div>
+                </div>
+
+                <!-- Facebook Integration -->
+                <div class="section">
+                    <h2>📘 Facebook Integration</h2>
+                    <div class="form-group">
+                        <label for="pageName">Page Name:</label>
+                        <input type="text" id="pageName" placeholder="My Business Page" value="Test Business Page">
+                    </div>
+                    <div class="form-group">
+                        <label for="pageId">Page ID:</label>
+                        <input type="text" id="pageId" placeholder="123456789" value="123456789">
+                    </div>
+                    <button onclick="connectFacebook()">Connect Facebook Page</button>
+                    <div id="facebookResult" class="result" style="display: none;"></div>
+                </div>
+            </div>
+
+            <!-- Post Publishing -->
+            <div class="section">
+                <h2>📤 Publish to Facebook</h2>
+                <div class="form-group">
+                    <label for="postContent">Post Content:</label>
+                    <textarea id="postContent" rows="4" placeholder="Enter your post content here...">🎉 Exciting news from our team! We're thrilled to share our latest fitness tips and exclusive offers with our amazing community. Stay tuned for more updates! 💪</textarea>
+                </div>
+                <div class="form-group">
+                    <label for="publishPageId">Page ID:</label>
+                    <input type="text" id="publishPageId" placeholder="123456789" value="123456789">
+                </div>
+                <button onclick="publishToFacebook()">Publish Post</button>
+                <div id="publishResult" class="result" style="display: none;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000/api';
+
+        async function makeRequest(endpoint, method = 'GET', data = null) {
+            try {
+                const options = {
+                    method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+
+                if (data) {
+                    options.body = JSON.stringify(data);
+                }
+
+                const response = await fetch(`${API_BASE}${endpoint}`, options);
+                const result = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(result.error || 'Request failed');
+                }
+
+                return result;
+            } catch (error) {
+                throw new Error(`API Error: ${error.message}`);
+            }
+        }
+
+        function showResult(elementId, data, isError = false) {
+            const element = document.getElementById(elementId);
+            element.style.display = 'block';
+            
+            const statusClass = isError ? 'error' : 'success';
+            const statusText = isError ? '❌ Error' : '✅ Success';
+            
+            element.innerHTML = `
+                <div class="status ${statusClass}">${statusText}</div>
+                <h3>Response:</h3>
+                <pre>${JSON.stringify(data, null, 2)}</pre>
+            `;
+        }
+
+        async function testCompleteFlow() {
+            const website = document.getElementById('quickWebsite').value;
+            const pageName = document.getElementById('quickPageName').value;
+            
+            if (!website) {
+                alert('Please enter a website URL');
+                return;
+            }
+
+            try {
+                const result = await makeRequest('/test/complete-flow', 'POST', {
+                    website_url: website,
+                    page_name: pageName
+                });
+                
+                showResult('quickResult', result);
+            } catch (error) {
+                showResult('quickResult', { error: error.message }, true);
+            }
+        }
+
+        async function analyzeBusiness() {
+            const url = document.getElementById('businessUrl').value;
+            
+            if (!url) {
+                alert('Please enter a website URL');
+                return;
+            }
+
+            try {
+                const result = await makeRequest('/business/analyze', 'POST', {
+                    website_url: url
+                });
+                
+                showResult('businessResult', result);
+            } catch (error) {
+                showResult('businessResult', { error: error.message }, true);
+            }
+        }
+
+        async function getIndustryNews() {
+            const industry = document.getElementById('industry').value;
+
+            try {
+                const result = await makeRequest('/news/industry', 'POST', {
+                    industry: industry
+                });
+                
+                showResult('newsResult', result);
+            } catch (error) {
+                showResult('newsResult', { error: error.message }, true);
+            }
+        }
+
+        async function generateContent() {
+            const businessName = document.getElementById('businessName').value;
+            const tone = document.getElementById('contentTone').value;
+            const postType = document.getElementById('contentType').value;
+
+            if (!businessName) {
+                alert('Please enter a business name');
+                return;
+            }
+
+            try {
+                const result = await makeRequest('/content/generate', 'POST', {
+                    business_profile: {
+                        name: businessName,
+                        industry: 'fitness',
+                        services: ['Personal Training', 'Group Classes', 'Nutrition Coaching'],
+                        tone_of_voice: tone
+                    },
+                    industry_news: [
+                        'New Study Shows Benefits of Morning Workouts',
+                        'Fitness Industry Sees 15% Growth in Q3'
+                    ],
+                    preferences: {
+                        tone: tone,
+                        post_type: postType,
+                        frequency: 3
+                    }
+                });
+                
+                showResult('contentResult', result);
+            } catch (error) {
+                showResult('contentResult', { error: error.message }, true);
+            }
+        }
+
+        async function connectFacebook() {
+            const pageName = document.getElementById('pageName').value;
+            const pageId = document.getElementById('pageId').value;
+
+            if (!pageName || !pageId) {
+                alert('Please enter both page name and page ID');
+                return;
+            }
+
+            try {
+                const result = await makeRequest('/facebook/connect', 'POST', {
+                    page_name: pageName,
+                    page_id: pageId
+                });
+                
+                showResult('facebookResult', result);
+            } catch (error) {
+                showResult('facebookResult', { error: error.message }, true);
+            }
+        }
+
+        async function publishToFacebook() {
+            const content = document.getElementById('postContent').value;
+            const pageId = document.getElementById('publishPageId').value;
+
+            if (!content || !pageId) {
+                alert('Please enter both post content and page ID');
+                return;
+            }
+
+            try {
+                const result = await makeRequest('/facebook/publish', 'POST', {
+                    content: content,
+                    page_id: pageId
+                });
+                
+                showResult('publishResult', result);
+            } catch (error) {
+                showResult('publishResult', { error: error.message }, true);
+            }
+        }
+
+        // Health check on page load
+        window.addEventListener('load', async () => {
+            try {
+                await makeRequest('/health');
+                console.log('✅ Backend is running and healthy');
+            } catch (error) {
+                console.error('❌ Backend is not running:', error.message);
+                alert('⚠️ Backend server is not running. Please start the Flask server first.');
+            }
+        });
+    </script>
+</body>
+</html> 
