@@ -7,9 +7,22 @@ import random
 from datetime import datetime, timedelta
 import re
 import os
+import logging
+from config import get_config
 
+# Configure logging
+logging.basicConfig(
+    level=get_config().LOG_LEVEL,
+    format=get_config().LOG_FORMAT
+)
+logger = logging.getLogger(__name__)
+
+# Create Flask app with configuration
 app = Flask(__name__, static_folder='static')
-CORS(app)
+app.config.from_object(get_config())
+
+# Configure CORS
+CORS(app, origins=app.config.get('CORS_ORIGINS', ['*']))
 
 # In-memory storage for demo purposes
 business_profiles = {}
@@ -646,4 +659,12 @@ def home():
     return send_from_directory('static', 'test_frontend.html')
 
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000) 
+    # Only run the development server if not in production
+    if app.config.get('FLASK_ENV') != 'production':
+        app.run(
+            debug=app.config.get('DEBUG', True),
+            host=app.config.get('HOST', '0.0.0.0'),
+            port=app.config.get('PORT', 5000)
+        )
+    else:
+        logger.info("Production mode - use WSGI server") 
