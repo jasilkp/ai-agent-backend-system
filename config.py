@@ -1,5 +1,8 @@
 import os
 from datetime import timedelta
+from dotenv import load_dotenv
+
+load_dotenv()
 
 class Config:
     """Base configuration class"""
@@ -56,29 +59,20 @@ class DevelopmentConfig(Config):
     CORS_ORIGINS = ['*']
 
 class ProductionConfig(Config):
-    """Production configuration for PythonAnywhere"""
+    """Production configuration"""
     DEBUG = False
-    LOG_LEVEL = 'WARNING'
-    
+    LOG_LEVEL = os.environ.get('LOG_LEVEL', 'INFO')
+
     # Production-specific settings
     HOST = '0.0.0.0'
-    PORT = 5000
-    
-    # Security settings for production
-    CORS_ORIGINS = [
-        'https://yourusername.pythonanywhere.com',
-        'http://localhost:3000',  # For local frontend development
-        'http://127.0.0.1:3000'
-    ]
-    
-    # Use environment variables for sensitive data
-    SECRET_KEY = os.environ.get('SECRET_KEY')
-    
-    # Disable debug mode
-    DEBUG = False
-    
-    # Production logging
-    LOG_LEVEL = 'INFO'
+    PORT = int(os.environ.get('PORT', 5000))
+
+    # Read comma-separated CORS origins from env, default to allow all if unset
+    _cors_env = os.environ.get('CORS_ORIGINS', '').strip()
+    CORS_ORIGINS = [o.strip() for o in _cors_env.split(',') if o.strip()] or ['*']
+
+    # Use environment variable for secret key (set SECRET_KEY in Render dashboard)
+    SECRET_KEY = os.environ.get('SECRET_KEY') or Config.SECRET_KEY
 
 class TestingConfig(Config):
     """Testing configuration"""

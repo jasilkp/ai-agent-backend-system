@@ -26,7 +26,7 @@ if project_dir not in sys.path:
     sys.path.insert(0, project_dir)
 
 # Set environment variables for production
-os.environ['FLASK_ENV'] = 'production'
+os.environ.setdefault('FLASK_ENV', 'production')
 
 # Activate virtual environment (if exists)
 venv_path = os.path.join(project_dir, 'venv', 'bin', 'activate_this.py')

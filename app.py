@@ -50,7 +50,15 @@ class ScheduledPost:
 def extract_business_info(url):
     """Extract basic business information from website"""
     try:
-        response = requests.get(url, timeout=10)
+        from urllib.parse import urlparse
+        parsed = urlparse(url)
+        if parsed.scheme not in ('http', 'https') or not parsed.netloc:
+            raise ValueError('URL must start with http:// or https://')
+        response = requests.get(
+            url,
+            timeout=app.config.get('WEBSITE_ANALYSIS_TIMEOUT', 10),
+            headers={'User-Agent': 'Mozilla/5.0 (compatible; AIAgentBackend/1.0)'}
+        )
         soup = BeautifulSoup(response.content, 'html.parser')
         
         # Extract title
