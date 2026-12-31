@@ -3,268 +3,1056 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Agent Backend Tester</title>
+    <title>AI Agent Studio — Social Media API Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <style>
+        :root {
+            --bg: #f4f6fb;
+            --surface: #ffffff;
+            --surface-muted: #f8fafc;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --text: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #64748b;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --primary-soft: #eef2ff;
+            --accent: #7c3aed;
+            --success: #059669;
+            --success-bg: #ecfdf5;
+            --success-border: #a7f3d0;
+            --danger: #dc2626;
+            --danger-bg: #fef2f2;
+            --danger-border: #fecaca;
+            --warning: #d97706;
+            --warning-bg: #fffbeb;
+            --radius: 14px;
+            --radius-sm: 9px;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+            --shadow: 0 4px 16px -4px rgba(15, 23, 42, 0.08), 0 1px 3px rgba(15, 23, 42, 0.05);
+            --shadow-lg: 0 14px 34px -10px rgba(79, 70, 229, 0.28);
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
+        html {
+            scroll-behavior: smooth;
+        }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: var(--font-sans);
+            background:
+                radial-gradient(circle at 12% 0%, rgba(99, 102, 241, 0.09), transparent 36%),
+                radial-gradient(circle at 88% 4%, rgba(124, 58, 237, 0.08), transparent 32%),
+                var(--bg);
+            color: var(--text);
             min-height: 100vh;
-            padding: 20px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
 
-        .container {
-            max-width: 1400px;
+        /* Sticky Top Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.86);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .navbar-inner {
+            max-width: 1240px;
             margin: 0 auto;
-            background: white;
-            border-radius: 15px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .brand-logo {
+            width: 38px;
+            height: 38px;
+            border-radius: 11px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+            box-shadow: 0 6px 14px -4px rgba(79, 70, 229, 0.45);
+        }
+
+        .brand-text {
+            min-width: 0;
+        }
+
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            color: var(--text);
+            white-space: nowrap;
             overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
+        .brand-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        .header h1 {
-            font-size: 2.5em;
+        .health-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            white-space: nowrap;
+            flex-shrink: 0;
+            cursor: pointer;
+            transition: background 0.2s ease, border-color 0.2s ease;
+        }
+
+        .health-pill:hover {
+            background: #eef2f6;
+        }
+
+        .health-pill.online {
+            background: var(--success-bg);
+            border-color: var(--success-border);
+            color: var(--success);
+        }
+
+        .health-pill.offline {
+            background: var(--danger-bg);
+            border-color: var(--danger-border);
+            color: var(--danger);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .health-pill.online .status-dot {
+            background: var(--success);
+            box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.55);
+            animation: pulse 2s infinite;
+        }
+
+        .health-pill.offline .status-dot {
+            background: var(--danger);
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0.45); }
+            70% { box-shadow: 0 0 0 6px rgba(5, 150, 105, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(5, 150, 105, 0); }
+        }
+
+        /* Quick Nav Strip */
+        .nav-strip {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 0 20px 10px;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-strip::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            white-space: nowrap;
+            transition: all 0.18s ease;
+        }
+
+        .nav-chip:hover {
+            color: var(--primary);
+            border-color: #c7d2fe;
+            background: var(--primary-soft);
+        }
+
+        /* Main Shell */
+        .main {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 24px 20px 64px;
+        }
+
+        /* Hero / Quick Flow Card */
+        .hero-card {
+            background: linear-gradient(135deg, #312e81 0%, #4f46e5 52%, #7c3aed 100%);
+            color: #fff;
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: var(--shadow-lg);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            scroll-margin-top: 120px;
+        }
+
+        .hero-card::after {
+            content: '';
+            position: absolute;
+            width: 320px;
+            height: 320px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
+            top: -140px;
+            right: -80px;
+            pointer-events: none;
+        }
+
+        .hero-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 22px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 4px 10px;
+            border-radius: 999px;
             margin-bottom: 10px;
         }
 
-        .header p {
-            font-size: 1.1em;
-            opacity: 0.9;
+        .hero-title {
+            font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin-bottom: 6px;
         }
 
-        .content {
-            padding: 30px;
-            overflow-x: hidden;
+        .hero-desc {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.85);
+            max-width: 640px;
         }
 
-        .section {
-            margin-bottom: 40px;
-            padding: 25px;
-            border: 1px solid #e1e5e9;
+        .hero-form {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            gap: 14px;
+            align-items: end;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-card label {
+            color: rgba(255, 255, 255, 0.92);
+        }
+
+        .hero-card input {
+            background: rgba(255, 255, 255, 0.96);
+            border-color: transparent;
+            color: var(--text);
+        }
+
+        .hero-card input:focus {
+            border-color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28);
+        }
+
+        .btn-hero {
+            background: #fff;
+            color: var(--primary);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.18);
+            min-width: 190px;
+        }
+
+        .btn-hero:hover:not(:disabled) {
+            background: #f8fafc;
+            color: var(--primary-hover);
+        }
+
+        /* Section Title Row */
+        .section-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 28px 0 14px;
+            gap: 10px;
+        }
+
+        .section-heading h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.015em;
+        }
+
+        .section-heading span {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        /* Grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        /* Card */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 22px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            flex-direction: column;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+            scroll-margin-top: 120px;
+        }
+
+        .card:hover {
+            border-color: #cbd5e1;
+            box-shadow: var(--shadow);
+        }
+
+        .card-full {
+            margin-top: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .card-icon {
+            width: 38px;
+            height: 38px;
             border-radius: 10px;
-            background: #f8f9fa;
-            overflow: hidden;
+            background: var(--primary-soft);
+            color: var(--primary);
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
         }
 
-        .section h2 {
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 1.5em;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
+        .card-title {
+            font-size: 1.02rem;
+            font-weight: 700;
+            color: var(--text);
+            letter-spacing: -0.015em;
+        }
+
+        .card-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .method-badge {
+            font-family: var(--font-mono);
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: var(--primary-soft);
+            border: 1px solid #c7d2fe;
+            padding: 3px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        /* Form Elements */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 14px;
         }
 
         label {
-            display: block;
-            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.8rem;
             font-weight: 600;
-            color: #555;
+            color: var(--text-secondary);
+        }
+
+        .char-count {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--text-muted);
         }
 
         input, textarea, select {
             width: 100%;
-            padding: 12px;
-            border: 2px solid #e1e5e9;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: border-color 0.3s ease;
+            min-height: 42px;
+            padding: 10px 12px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.89rem;
+            color: var(--text);
+            background: #fff;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        textarea {
+            min-height: 108px;
+            resize: vertical;
+            line-height: 1.5;
         }
 
         input:focus, textarea:focus, select:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
         }
 
-        button {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+        input.invalid, textarea.invalid {
+            border-color: var(--danger);
+            box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
+        }
+
+        .field-hint {
+            margin-top: 5px;
+            font-size: 0.74rem;
+            color: var(--text-muted);
+        }
+
+        /* Buttons */
+        .btn-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 10px 18px;
+            border-radius: var(--radius-sm);
             border: none;
-            padding: 12px 25px;
-            border-radius: 8px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
             cursor: pointer;
-            font-size: 14px;
-            font-weight: 600;
-            transition: transform 0.2s ease;
+            transition: transform 0.15s ease, background 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+            white-space: nowrap;
         }
 
-        button:hover {
-            transform: translateY(-2px);
+        .btn:active:not(:disabled) {
+            transform: translateY(1px);
         }
 
-        button:disabled {
-            opacity: 0.6;
+        .btn:disabled {
+            opacity: 0.65;
             cursor: not-allowed;
-            transform: none;
         }
 
-        .result {
-            margin-top: 20px;
-            padding: 20px;
-            background: white;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-            max-height: 400px;
-            overflow-y: auto;
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), #6366f1);
+            color: #fff;
+            box-shadow: 0 4px 12px -2px rgba(79, 70, 229, 0.35);
         }
 
-        .result h3 {
-            color: #333;
-            margin-bottom: 15px;
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, var(--primary-hover), var(--primary));
         }
 
-        .result pre {
-            background: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
-            overflow-x: auto;
-            font-size: 12px;
-            line-height: 1.4;
+        .btn-ghost {
+            background: var(--surface-muted);
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+            min-height: 30px;
+            padding: 4px 10px;
+            font-size: 0.74rem;
+            border-radius: 7px;
         }
 
-        .status {
-            padding: 10px;
-            border-radius: 5px;
-            margin-bottom: 15px;
-            font-weight: 600;
+        .btn-ghost:hover:not(:disabled) {
+            background: #e2e8f0;
+            color: var(--text);
         }
 
-        .status.success {
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .status.error {
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .loading {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid #f3f3f3;
-            border-top: 3px solid #667eea;
+        .spinner {
+            width: 15px;
+            height: 15px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
             border-radius: 50%;
-            animation: spin 1s linear infinite;
-            margin-right: 10px;
+            animation: spin 0.7s linear infinite;
+            flex-shrink: 0;
         }
 
         @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            to { transform: rotate(360deg); }
         }
 
-        .grid {
+        /* Result Panels */
+        .result-panel {
+            margin-top: 16px;
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            color: var(--text);
+            animation: fadeIn 0.22s ease;
+        }
+
+        .hero-card .result-panel {
+            background: #fff;
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 14px;
+            background: #fff;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .result-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .result-status.success {
+            background: var(--success-bg);
+            color: var(--success);
+        }
+
+        .result-status.error {
+            background: var(--danger-bg);
+            color: var(--danger);
+        }
+
+        .result-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .result-body {
+            padding: 14px;
+            max-height: 440px;
+            overflow-y: auto;
+        }
+
+        .result-meta {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+        }
+
+        /* Rich Formatted Widgets */
+        .info-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
         }
 
-        @media (max-width: 1200px) {
+        .info-box {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 12px;
+        }
+
+        .info-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin-bottom: 3px;
+        }
+
+        .info-value {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text);
+            word-break: break-word;
+        }
+
+        .pill-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .tag-pill {
+            font-size: 0.74rem;
+            font-weight: 500;
+            padding: 3px 9px;
+            border-radius: 999px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+        }
+
+        .news-list {
+            list-style: none;
+            display: grid;
+            gap: 8px;
+        }
+
+        .news-item {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            color: var(--text);
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .news-index {
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            display: grid;
+            place-items: center;
+            flex-shrink: 0;
+        }
+
+        .post-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .post-card {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+        }
+
+        .post-card-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .post-card-text {
+            font-size: 0.86rem;
+            color: var(--text);
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .schedule-list {
+            display: grid;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .schedule-item {
+            background: #fff;
+            border: 1px solid var(--border);
+            border-left: 3px solid var(--primary);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .schedule-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .sub-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin: 14px 0 8px;
+        }
+
+        .sub-title:first-child {
+            margin-top: 0;
+        }
+
+        .json-view {
+            display: none;
+            background: #0f172a;
+            color: #e2e8f0;
+            padding: 14px;
+            border-radius: 9px;
+            font-family: var(--font-mono);
+            font-size: 0.76rem;
+            line-height: 1.55;
+            overflow-x: auto;
+            white-space: pre;
+        }
+
+        .error-box {
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            color: var(--danger);
+            border-radius: 9px;
+            padding: 12px;
+            font-size: 0.84rem;
+            word-break: break-word;
+        }
+
+        /* Toast Container */
+        .toast-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-width: min(360px, calc(100vw - 32px));
+        }
+
+        .toast {
+            background: #0f172a;
+            color: #fff;
+            padding: 11px 15px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            box-shadow: 0 12px 26px rgba(15, 23, 42, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            animation: toastIn 0.2s ease;
+        }
+
+        .toast.success { background: #065f46; }
+        .toast.error { background: #991b1b; }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Footer */
+        .footer {
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 960px) {
+            .hero-form {
+                grid-template-columns: 1fr 1fr;
+            }
+            .btn-hero {
+                grid-column: 1 / -1;
+                width: 100%;
+            }
             .grid {
                 grid-template-columns: 1fr;
-                gap: 20px;
             }
         }
 
-        @media (max-width: 768px) {
-            .container {
-                max-width: 95%;
-                margin: 10px auto;
+        @media (max-width: 640px) {
+            .navbar-inner {
+                padding: 10px 14px;
             }
-            
-            .content {
-                padding: 20px;
+            .brand-sub {
+                display: none;
             }
-            
-            .section {
-                padding: 20px;
+            .nav-strip {
+                padding: 0 14px 10px;
+            }
+            .main {
+                padding: 16px 14px 48px;
+            }
+            .hero-card {
+                padding: 20px 18px;
+                border-radius: 15px;
+            }
+            .hero-form,
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .card {
+                padding: 18px 16px;
+            }
+            .card-header {
+                flex-wrap: wrap;
+            }
+            .btn-row .btn {
+                width: 100%;
+            }
+            .toast-container {
+                left: 16px;
+                right: 16px;
+                bottom: 14px;
             }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="header">
-            <h1>🤖 AI Agent Backend Tester</h1>
-            <p>Test the complete Facebook content management system</p>
+    <!-- Top Navbar -->
+    <header class="navbar">
+        <div class="navbar-inner">
+            <div class="brand">
+                <div class="brand-logo" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2a4 4 0 0 1 4 4v2h1a3 3 0 0 1 3 3v5a3 3 0 0 1-3 3h-1v1a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-1H7a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3h1V6a4 4 0 0 1 4-4z"/>
+                        <circle cx="9.5" cy="13.5" r="1"/>
+                        <circle cx="14.5" cy="13.5" r="1"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <div class="brand-title">AI Agent Studio</div>
+                    <div class="brand-sub">Social Media Content &amp; Automation Console</div>
+                </div>
+            </div>
+            <button type="button" id="healthPill" class="health-pill" onclick="checkHealth(true)" title="Click to re-check API health">
+                <span class="status-dot"></span>
+                <span id="healthText">Checking API…</span>
+            </button>
         </div>
+        <nav class="nav-strip" aria-label="Quick navigation">
+            <a class="nav-chip" href="#quick-flow">⚡ Quick Flow</a>
+            <a class="nav-chip" href="#analyze">🏢 Analyze</a>
+            <a class="nav-chip" href="#news">📰 News</a>
+            <a class="nav-chip" href="#generate">✍️ Content</a>
+            <a class="nav-chip" href="#facebook">📘 Connect</a>
+            <a class="nav-chip" href="#publish">📤 Publish</a>
+        </nav>
+    </header>
 
-        <div class="content">
-            <!-- Quick Test Section -->
-            <div class="section">
-                <h2>🚀 Quick Complete Flow Test</h2>
-                <div class="form-group">
-                    <label for="quickWebsite">Business Website URL:</label>
+    <main class="main">
+        <!-- Hero: Quick Complete Flow Test -->
+        <section id="quick-flow" class="hero-card">
+            <div class="hero-top">
+                <div>
+                    <div class="hero-badge">⚡ End-to-End Pipeline</div>
+                    <h1 class="hero-title">Quick Complete Flow Test</h1>
+                    <p class="hero-desc">Analyze a business website, pull industry news, generate tailored social posts, build a weekly schedule, connect a Facebook page, and publish the first post in one click.</p>
+                </div>
+            </div>
+            <div class="hero-form">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="quickWebsite">Business Website URL</label>
                     <input type="url" id="quickWebsite" placeholder="https://example.com" value="https://www.goldsgym.com">
                 </div>
-                <div class="form-group">
-                    <label for="quickPageName">Facebook Page Name:</label>
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="quickPageName">Facebook Page Name</label>
                     <input type="text" id="quickPageName" placeholder="My Business Page" value="Test Business Page">
                 </div>
-                <button onclick="testCompleteFlow()">Test Complete Flow</button>
-                <div id="quickResult" class="result" style="display: none;"></div>
+                <button type="button" id="btnQuickFlow" class="btn btn-hero" onclick="testCompleteFlow()">
+                    Run Complete Flow
+                </button>
             </div>
+            <div id="quickResult" style="display: none;"></div>
+        </section>
 
-            <!-- Individual API Tests -->
-            <div class="grid">
-                <!-- Business Analysis -->
-                <div class="section">
-                    <h2>🏢 Business Analysis</h2>
-                    <div class="form-group">
-                        <label for="businessUrl">Website URL:</label>
-                        <input type="url" id="businessUrl" placeholder="https://example.com" value="https://www.goldsgym.com">
+        <!-- Section Heading -->
+        <div class="section-heading">
+            <h2>Individual API Modules</h2>
+            <span>Test each step independently</span>
+        </div>
+
+        <!-- 2-Column Responsive Grid -->
+        <div class="grid">
+            <!-- Business Analysis -->
+            <section id="analyze" class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon" aria-hidden="true">🏢</div>
+                        <div>
+                            <div class="card-title">Business Analysis</div>
+                            <div class="card-subtitle">Extract brand name, industry &amp; tone</div>
+                        </div>
                     </div>
-                    <button onclick="analyzeBusiness()">Analyze Business</button>
-                    <div id="businessResult" class="result" style="display: none;"></div>
+                    <span class="method-badge">POST /business/analyze</span>
                 </div>
-
-                <!-- Industry News -->
-                <div class="section">
-                    <h2>📰 Industry News</h2>
-                    <div class="form-group">
-                        <label for="industry">Industry:</label>
-                        <select id="industry">
-                            <option value="fitness">Fitness</option>
-                            <option value="beauty">Beauty</option>
-                            <option value="food">Food & Restaurant</option>
-                            <option value="retail">Retail</option>
-                            <option value="healthcare">Healthcare</option>
-                        </select>
-                    </div>
-                    <button onclick="getIndustryNews()">Get News</button>
-                    <div id="newsResult" class="result" style="display: none;"></div>
+                <div class="form-group">
+                    <label for="businessUrl">Website URL</label>
+                    <input type="url" id="businessUrl" placeholder="https://example.com" value="https://www.goldsgym.com">
+                    <div class="field-hint">Must start with http:// or https://</div>
                 </div>
+                <div class="btn-row">
+                    <button type="button" id="btnAnalyze" class="btn btn-primary" onclick="analyzeBusiness()">
+                        Analyze Business
+                    </button>
+                </div>
+                <div id="businessResult" style="display: none;"></div>
+            </section>
 
-                <!-- Content Generation -->
-                <div class="section">
-                    <h2>✍️ Content Generation</h2>
-                    <div class="form-group">
-                        <label for="businessName">Business Name:</label>
-                        <input type="text" id="businessName" placeholder="My Business" value="FitLife Gym">
+            <!-- Industry News -->
+            <section id="news" class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon" aria-hidden="true">📰</div>
+                        <div>
+                            <div class="card-title">Industry News</div>
+                            <div class="card-subtitle">Fetch trending headlines for a niche</div>
+                        </div>
                     </div>
+                    <span class="method-badge">POST /news/industry</span>
+                </div>
+                <div class="form-group">
+                    <label for="industry">Industry</label>
+                    <select id="industry">
+                        <option value="fitness">Fitness</option>
+                        <option value="beauty">Beauty</option>
+                        <option value="food">Food &amp; Restaurant</option>
+                        <option value="retail">Retail &amp; E-commerce</option>
+                        <option value="healthcare">Healthcare</option>
+                        <option value="technology">Technology</option>
+                        <option value="education">Education</option>
+                        <option value="automotive">Automotive</option>
+                    </select>
+                </div>
+                <div class="btn-row">
+                    <button type="button" id="btnNews" class="btn btn-primary" onclick="getIndustryNews()">
+                        Get Industry News
+                    </button>
+                </div>
+                <div id="newsResult" style="display: none;"></div>
+            </section>
+
+            <!-- Content Generation -->
+            <section id="generate" class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon" aria-hidden="true">✍️</div>
+                        <div>
+                            <div class="card-title">Content Generation</div>
+                            <div class="card-subtitle">Draft ready-to-publish post captions</div>
+                        </div>
+                    </div>
+                    <span class="method-badge">POST /content/generate</span>
+                </div>
+                <div class="form-group">
+                    <label for="businessName">Business Name</label>
+                    <input type="text" id="businessName" placeholder="My Business" value="FitLife Gym">
+                </div>
+                <div class="form-row">
                     <div class="form-group">
-                        <label for="contentTone">Tone:</label>
+                        <label for="contentTone">Tone of Voice</label>
                         <select id="contentTone">
                             <option value="professional">Professional</option>
                             <option value="friendly">Friendly</option>
@@ -272,159 +1060,440 @@
                         </select>
                     </div>
                     <div class="form-group">
-                        <label for="contentType">Post Type:</label>
+                        <label for="contentType">Post Type</label>
                         <select id="contentType">
                             <option value="tip">Tip</option>
                             <option value="promo">Promotional</option>
                             <option value="update">Update</option>
                         </select>
                     </div>
-                    <button onclick="generateContent()">Generate Content</button>
-                    <div id="contentResult" class="result" style="display: none;"></div>
                 </div>
+                <div class="btn-row">
+                    <button type="button" id="btnContent" class="btn btn-primary" onclick="generateContent()">
+                        Generate Content
+                    </button>
+                </div>
+                <div id="contentResult" style="display: none;"></div>
+            </section>
 
-                <!-- Facebook Integration -->
-                <div class="section">
-                    <h2>📘 Facebook Integration</h2>
-                    <div class="form-group">
-                        <label for="pageName">Page Name:</label>
-                        <input type="text" id="pageName" placeholder="My Business Page" value="Test Business Page">
+            <!-- Facebook Integration -->
+            <section id="facebook" class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-icon" aria-hidden="true">📘</div>
+                        <div>
+                            <div class="card-title">Facebook Integration</div>
+                            <div class="card-subtitle">Connect a page to obtain a mock token</div>
+                        </div>
                     </div>
-                    <div class="form-group">
-                        <label for="pageId">Page ID:</label>
-                        <input type="text" id="pageId" placeholder="123456789" value="123456789">
-                    </div>
-                    <button onclick="connectFacebook()">Connect Facebook Page</button>
-                    <div id="facebookResult" class="result" style="display: none;"></div>
+                    <span class="method-badge">POST /facebook/connect</span>
                 </div>
+                <div class="form-group">
+                    <label for="pageName">Page Name</label>
+                    <input type="text" id="pageName" placeholder="My Business Page" value="Test Business Page">
+                </div>
+                <div class="form-group">
+                    <label for="pageId">Page ID</label>
+                    <input type="text" id="pageId" placeholder="123456789" value="123456789">
+                    <div class="field-hint">Auto-synced to the Publish card after connecting.</div>
+                </div>
+                <div class="btn-row">
+                    <button type="button" id="btnFacebook" class="btn btn-primary" onclick="connectFacebook()">
+                        Connect Facebook Page
+                    </button>
+                </div>
+                <div id="facebookResult" style="display: none;"></div>
+            </section>
+        </div>
+
+        <!-- Post Publishing (Full Width) -->
+        <section id="publish" class="card card-full">
+            <div class="card-header">
+                <div class="card-title-group">
+                    <div class="card-icon" aria-hidden="true">📤</div>
+                    <div>
+                        <div class="card-title">Publish to Facebook</div>
+                        <div class="card-subtitle">Send a post to your connected Facebook page</div>
+                    </div>
+                </div>
+                <span class="method-badge">POST /facebook/publish</span>
             </div>
-
-            <!-- Post Publishing -->
-            <div class="section">
-                <h2>📤 Publish to Facebook</h2>
-                <div class="form-group">
-                    <label for="postContent">Post Content:</label>
-                    <textarea id="postContent" rows="4" placeholder="Enter your post content here...">🎉 Exciting news from our team! We're thrilled to share our latest fitness tips and exclusive offers with our amazing community. Stay tuned for more updates! 💪</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="publishPageId">Page ID:</label>
+            <div class="form-group">
+                <label for="postContent">
+                    <span>Post Content</span>
+                    <span id="charCount" class="char-count">0 chars</span>
+                </label>
+                <textarea id="postContent" rows="4" placeholder="Write or paste your social media post here...">🎉 Exciting news from our team! We're thrilled to share our latest fitness tips and exclusive offers with our amazing community. Stay tuned for more updates! 💪</textarea>
+            </div>
+            <div class="form-row" style="align-items: end;">
+                <div class="form-group" style="margin-bottom:0;">
+                    <label for="publishPageId">Connected Page ID</label>
                     <input type="text" id="publishPageId" placeholder="123456789" value="123456789">
                 </div>
-                <button onclick="publishToFacebook()">Publish Post</button>
-                <div id="publishResult" class="result" style="display: none;"></div>
+                <div class="btn-row" style="margin-top:0;">
+                    <button type="button" id="btnPublish" class="btn btn-primary" onclick="publishToFacebook()">
+                        Publish Post
+                    </button>
+                </div>
             </div>
-        </div>
-    </div>
+            <div id="publishResult" style="display: none;"></div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div>AI Agent Backend System &middot; Simulated Social Media Console</div>
+        <div>API Base: <a href="/api/health" target="_blank" rel="noopener">/api/health</a></div>
+    </footer>
+
+    <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
     <script>
         const API_BASE = '/api';
 
-        async function makeRequest(endpoint, method = 'GET', data = null) {
-            try {
-                const options = {
-                    method,
-                    headers: {
-                        'Content-Type': 'application/json',
-                    }
-                };
+        // Store raw payloads by elementId for copy/toggle actions
+        const rawResults = {};
 
-                if (data) {
-                    options.body = JSON.stringify(data);
-                }
+        function escapeHtml(value) {
+            return String(value ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
 
-                const response = await fetch(`${API_BASE}${endpoint}`, options);
-                const result = await response.json();
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                toast.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+                setTimeout(() => toast.remove(), 220);
+            }, 2800);
+        }
 
-                if (!response.ok) {
-                    throw new Error(result.error || 'Request failed');
-                }
-
-                return result;
-            } catch (error) {
-                throw new Error(`API Error: ${error.message}`);
+        function setButtonLoading(btnId, isLoading, loadingText = 'Processing…') {
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            if (isLoading) {
+                btn.dataset.originalText = btn.textContent.trim();
+                btn.disabled = true;
+                btn.innerHTML = `<span class="spinner" aria-hidden="true"></span><span>${escapeHtml(loadingText)}</span>`;
+            } else {
+                btn.disabled = false;
+                btn.textContent = btn.dataset.originalText || 'Submit';
             }
         }
 
-        function showResult(elementId, data, isError = false) {
-            const element = document.getElementById(elementId);
-            element.style.display = 'block';
-            
-            const statusClass = isError ? 'error' : 'success';
-            const statusText = isError ? '❌ Error' : '✅ Success';
-            
-            element.innerHTML = `
-                <div class="status ${statusClass}">${statusText}</div>
-                <h3>Response:</h3>
-                <pre>${JSON.stringify(data, null, 2)}</pre>
+        function markInvalid(inputId, message) {
+            const el = document.getElementById(inputId);
+            if (el) {
+                el.classList.add('invalid');
+                el.focus();
+                el.addEventListener('input', () => el.classList.remove('invalid'), { once: true });
+            }
+            showToast(message, 'error');
+        }
+
+        async function copyText(text, label = 'Copied to clipboard') {
+            try {
+                await navigator.clipboard.writeText(text);
+                showToast(label, 'success');
+            } catch {
+                showToast('Could not copy to clipboard', 'error');
+            }
+        }
+
+        function toggleJsonView(elementId) {
+            const pretty = document.getElementById(`${elementId}-pretty`);
+            const raw = document.getElementById(`${elementId}-json`);
+            const btn = document.getElementById(`${elementId}-toggle`);
+            if (!pretty || !raw || !btn) return;
+            const showingJson = raw.style.display === 'block';
+            raw.style.display = showingJson ? 'none' : 'block';
+            pretty.style.display = showingJson ? 'block' : 'none';
+            btn.textContent = showingJson ? 'Raw JSON' : 'Pretty View';
+        }
+
+        function clearResult(elementId) {
+            const el = document.getElementById(elementId);
+            if (el) {
+                el.style.display = 'none';
+                el.innerHTML = '';
+            }
+        }
+
+        function renderProfileHtml(profile) {
+            if (!profile) return '';
+            const services = Array.isArray(profile.services) ? profile.services : [];
+            return `
+                <div class="info-grid">
+                    <div class="info-box">
+                        <div class="info-label">Business Name</div>
+                        <div class="info-value">${escapeHtml(profile.name)}</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Industry</div>
+                        <div class="info-value">${escapeHtml(profile.industry)}</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Tone of Voice</div>
+                        <div class="info-value">${escapeHtml(profile.tone_of_voice)}</div>
+                    </div>
+                </div>
+                ${services.length ? `
+                    <div class="info-label">Detected Services</div>
+                    <div class="pill-list">
+                        ${services.map(s => `<span class="tag-pill">${escapeHtml(s)}</span>`).join('')}
+                    </div>
+                ` : ''}
             `;
         }
 
-        async function testCompleteFlow() {
-            const website = document.getElementById('quickWebsite').value;
-            const pageName = document.getElementById('quickPageName').value;
-            
-            if (!website) {
-                alert('Please enter a website URL');
-                return;
-            }
+        function renderNewsHtml(news) {
+            if (!Array.isArray(news) || !news.length) return '';
+            return `
+                <ul class="news-list">
+                    ${news.map((item, i) => `
+                        <li class="news-item">
+                            <span class="news-index">${i + 1}</span>
+                            <span>${escapeHtml(item)}</span>
+                        </li>
+                    `).join('')}
+                </ul>
+            `;
+        }
 
+        function renderPostsHtml(posts) {
+            if (!Array.isArray(posts) || !posts.length) return '';
+            return `
+                <div class="post-list">
+                    ${posts.map((post, idx) => `
+                        <div class="post-card">
+                            <div class="post-card-top">
+                                <span class="tag-pill">${escapeHtml(post.type || 'post')} · ${escapeHtml(post.tone || 'default')}</span>
+                                <button type="button" class="btn btn-ghost" data-copy-idx="${idx}" onclick="copyPostByRef('${escapeHtml(post.content).replace(/'/g, '&#39;')}')">Copy</button>
+                            </div>
+                            <div class="post-card-text">${escapeHtml(post.content)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function copyPostByRef(text) {
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = text;
+            copyText(textarea.value, 'Post caption copied');
+        }
+
+        function renderScheduleHtml(schedule) {
+            if (!schedule || typeof schedule !== 'object') return '';
+            const entries = Object.entries(schedule);
+            if (!entries.length) return '';
+            return `
+                <div class="schedule-list">
+                    ${entries.map(([day, item]) => `
+                        <div class="schedule-item">
+                            <div class="schedule-head">
+                                <span>${escapeHtml(day)}</span>
+                                <span>${escapeHtml(item.scheduled_date || '')} · ${escapeHtml(item.time || '')}</span>
+                            </div>
+                            <div class="post-card-text">${escapeHtml(item.post?.content || '')}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        }
+
+        function buildPrettyContent(elementId, data) {
+            if (elementId === 'businessResult' && data.business_profile) {
+                return renderProfileHtml(data.business_profile);
+            }
+            if (elementId === 'newsResult' && data.news) {
+                return renderNewsHtml(data.news);
+            }
+            if (elementId === 'contentResult' && data.posts) {
+                return renderPostsHtml(data.posts);
+            }
+            if (elementId === 'facebookResult' && data.page_info) {
+                const p = data.page_info;
+                return `
+                    <div class="info-grid">
+                        <div class="info-box"><div class="info-label">Page Name</div><div class="info-value">${escapeHtml(p.page_name)}</div></div>
+                        <div class="info-box"><div class="info-label">Page ID</div><div class="info-value">${escapeHtml(p.page_id)}</div></div>
+                        <div class="info-box"><div class="info-label">Status</div><div class="info-value" style="color:var(--success);">${escapeHtml(p.status)}</div></div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Mock Access Token</div>
+                        <div class="info-value" style="font-family:var(--font-mono);font-size:0.78rem;">${escapeHtml(p.access_token)}</div>
+                    </div>
+                `;
+            }
+            if (elementId === 'publishResult' && data.facebook_response) {
+                const fb = data.facebook_response;
+                return `
+                    <div class="info-grid">
+                        <div class="info-box"><div class="info-label">Post ID</div><div class="info-value">${escapeHtml(fb.id)}</div></div>
+                        <div class="info-box"><div class="info-label">Status</div><div class="info-value" style="color:var(--success);">${escapeHtml(fb.status)}</div></div>
+                    </div>
+                    <div class="post-card">
+                        <div class="info-label" style="margin-bottom:6px;">Published Caption</div>
+                        <div class="post-card-text">${escapeHtml(fb.message)}</div>
+                    </div>
+                `;
+            }
+            if (elementId === 'quickResult' && data.flow_completed) {
+                return `
+                    <div class="sub-title">1. Business Profile</div>
+                    ${renderProfileHtml(data.business_profile)}
+                    <div class="sub-title">2. Industry News</div>
+                    ${renderNewsHtml(data.industry_news)}
+                    <div class="sub-title">3. Generated Posts</div>
+                    ${renderPostsHtml(data.generated_posts)}
+                    <div class="sub-title">4. Weekly Schedule</div>
+                    ${renderScheduleHtml(data.weekly_schedule)}
+                    ${data.facebook_page ? `
+                        <div class="sub-title">5. Facebook Page &amp; Published Post</div>
+                        <div class="info-grid">
+                            <div class="info-box"><div class="info-label">Page</div><div class="info-value">${escapeHtml(data.facebook_page.page_name)}</div></div>
+                            <div class="info-box"><div class="info-label">Post ID</div><div class="info-value">${escapeHtml(data.published_post?.id || '')}</div></div>
+                            <div class="info-box"><div class="info-label">Status</div><div class="info-value" style="color:var(--success);">${escapeHtml(data.published_post?.status || '')}</div></div>
+                        </div>
+                    ` : ''}
+                `;
+            }
+            return `<pre class="json-view" style="display:block;">${escapeHtml(JSON.stringify(data, null, 2))}</pre>`;
+        }
+
+        function showResult(elementId, data, isError = false, elapsedMs = null) {
+            const element = document.getElementById(elementId);
+            const jsonString = JSON.stringify(data, null, 2);
+            rawResults[elementId] = jsonString;
+
+            element.style.display = 'block';
+            const statusClass = isError ? 'error' : 'success';
+            const statusText = isError ? 'Error' : 'Success';
+            const meta = elapsedMs !== null ? `<span class="result-meta">${elapsedMs} ms</span>` : '';
+
+            const bodyHtml = isError
+                ? `<div class="error-box">${escapeHtml(data.error || 'Request failed')}</div>`
+                : `<div id="${elementId}-pretty">${buildPrettyContent(elementId, data)}</div>`;
+
+            element.innerHTML = `
+                <div class="result-panel">
+                    <div class="result-toolbar">
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="result-status ${statusClass}">${isError ? '✕' : '✓'} ${statusText}</span>
+                            ${meta}
+                        </div>
+                        <div class="result-actions">
+                            ${!isError ? `<button type="button" id="${elementId}-toggle" class="btn btn-ghost" onclick="toggleJsonView('${elementId}')">Raw JSON</button>` : ''}
+                            <button type="button" class="btn btn-ghost" onclick="copyText(rawResults['${elementId}'], 'JSON copied')">Copy JSON</button>
+                            <button type="button" class="btn btn-ghost" onclick="clearResult('${elementId}')">Clear</button>
+                        </div>
+                    </div>
+                    <div class="result-body">
+                        ${bodyHtml}
+                        <pre id="${elementId}-json" class="json-view">${escapeHtml(jsonString)}</pre>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function makeRequest(endpoint, method = 'GET', data = null) {
+            const start = performance.now();
+            const options = {
+                method,
+                headers: { 'Content-Type': 'application/json' }
+            };
+            if (data) options.body = JSON.stringify(data);
+
+            const response = await fetch(`${API_BASE}${endpoint}`, options);
+            let result;
             try {
-                const result = await makeRequest('/test/complete-flow', 'POST', {
+                result = await response.json();
+            } catch {
+                throw new Error(`Unexpected response (HTTP ${response.status})`);
+            }
+            const elapsed = Math.round(performance.now() - start);
+            if (!response.ok) {
+                throw new Error(result.error || `Request failed (HTTP ${response.status})`);
+            }
+            return { data: result, elapsed };
+        }
+
+        async function testCompleteFlow() {
+            const website = document.getElementById('quickWebsite').value.trim();
+            const pageName = document.getElementById('quickPageName').value.trim() || 'Test Business Page';
+            if (!website) return markInvalid('quickWebsite', 'Please enter a website URL');
+
+            setButtonLoading('btnQuickFlow', true, 'Running flow…');
+            try {
+                const { data, elapsed } = await makeRequest('/test/complete-flow', 'POST', {
                     website_url: website,
                     page_name: pageName
                 });
-                
-                showResult('quickResult', result);
+                showResult('quickResult', data, false, elapsed);
+                showToast('Complete flow finished successfully', 'success');
             } catch (error) {
                 showResult('quickResult', { error: error.message }, true);
+                showToast(error.message, 'error');
+            } finally {
+                setButtonLoading('btnQuickFlow', false);
             }
         }
 
         async function analyzeBusiness() {
-            const url = document.getElementById('businessUrl').value;
-            
-            if (!url) {
-                alert('Please enter a website URL');
-                return;
-            }
+            const url = document.getElementById('businessUrl').value.trim();
+            if (!url) return markInvalid('businessUrl', 'Please enter a website URL');
 
+            setButtonLoading('btnAnalyze', true, 'Analyzing…');
             try {
-                const result = await makeRequest('/business/analyze', 'POST', {
+                const { data, elapsed } = await makeRequest('/business/analyze', 'POST', {
                     website_url: url
                 });
-                
-                showResult('businessResult', result);
+                showResult('businessResult', data, false, elapsed);
+                if (data.business_profile?.name) {
+                    document.getElementById('businessName').value = data.business_profile.name;
+                }
             } catch (error) {
                 showResult('businessResult', { error: error.message }, true);
+                showToast(error.message, 'error');
+            } finally {
+                setButtonLoading('btnAnalyze', false);
             }
         }
 
         async function getIndustryNews() {
             const industry = document.getElementById('industry').value;
-
+            setButtonLoading('btnNews', true, 'Fetching news…');
             try {
-                const result = await makeRequest('/news/industry', 'POST', {
-                    industry: industry
+                const { data, elapsed } = await makeRequest('/news/industry', 'POST', {
+                    industry
                 });
-                
-                showResult('newsResult', result);
+                showResult('newsResult', data, false, elapsed);
             } catch (error) {
                 showResult('newsResult', { error: error.message }, true);
+                showToast(error.message, 'error');
+            } finally {
+                setButtonLoading('btnNews', false);
             }
         }
 
         async function generateContent() {
-            const businessName = document.getElementById('businessName').value;
+            const businessName = document.getElementById('businessName').value.trim();
             const tone = document.getElementById('contentTone').value;
             const postType = document.getElementById('contentType').value;
+            if (!businessName) return markInvalid('businessName', 'Please enter a business name');
 
-            if (!businessName) {
-                alert('Please enter a business name');
-                return;
-            }
-
+            setButtonLoading('btnContent', true, 'Generating…');
             try {
-                const result = await makeRequest('/content/generate', 'POST', {
+                const { data, elapsed } = await makeRequest('/content/generate', 'POST', {
                     business_profile: {
                         name: businessName,
                         industry: 'fitness',
@@ -436,70 +1505,93 @@
                         'Fitness Industry Sees 15% Growth in Q3'
                     ],
                     preferences: {
-                        tone: tone,
+                        tone,
                         post_type: postType,
                         frequency: 3
                     }
                 });
-                
-                showResult('contentResult', result);
+                showResult('contentResult', data, false, elapsed);
             } catch (error) {
                 showResult('contentResult', { error: error.message }, true);
+                showToast(error.message, 'error');
+            } finally {
+                setButtonLoading('btnContent', false);
             }
         }
 
         async function connectFacebook() {
-            const pageName = document.getElementById('pageName').value;
-            const pageId = document.getElementById('pageId').value;
+            const pageName = document.getElementById('pageName').value.trim();
+            const pageId = document.getElementById('pageId').value.trim();
+            if (!pageName) return markInvalid('pageName', 'Please enter a page name');
+            if (!pageId) return markInvalid('pageId', 'Please enter a page ID');
 
-            if (!pageName || !pageId) {
-                alert('Please enter both page name and page ID');
-                return;
-            }
-
+            setButtonLoading('btnFacebook', true, 'Connecting…');
             try {
-                const result = await makeRequest('/facebook/connect', 'POST', {
+                const { data, elapsed } = await makeRequest('/facebook/connect', 'POST', {
                     page_name: pageName,
                     page_id: pageId
                 });
-                
-                showResult('facebookResult', result);
+                showResult('facebookResult', data, false, elapsed);
+                document.getElementById('publishPageId').value = pageId;
+                showToast('Page connected — ID synced to Publish', 'success');
             } catch (error) {
                 showResult('facebookResult', { error: error.message }, true);
+                showToast(error.message, 'error');
+            } finally {
+                setButtonLoading('btnFacebook', false);
             }
         }
 
         async function publishToFacebook() {
-            const content = document.getElementById('postContent').value;
-            const pageId = document.getElementById('publishPageId').value;
+            const content = document.getElementById('postContent').value.trim();
+            const pageId = document.getElementById('publishPageId').value.trim();
+            if (!content) return markInvalid('postContent', 'Please enter post content');
+            if (!pageId) return markInvalid('publishPageId', 'Please enter a connected page ID');
 
-            if (!content || !pageId) {
-                alert('Please enter both post content and page ID');
-                return;
-            }
-
+            setButtonLoading('btnPublish', true, 'Publishing…');
             try {
-                const result = await makeRequest('/facebook/publish', 'POST', {
-                    content: content,
+                const { data, elapsed } = await makeRequest('/facebook/publish', 'POST', {
+                    content,
                     page_id: pageId
                 });
-                
-                showResult('publishResult', result);
+                showResult('publishResult', data, false, elapsed);
+                showToast('Post published successfully', 'success');
             } catch (error) {
                 showResult('publishResult', { error: error.message }, true);
+                showToast(error.message, 'error');
+            } finally {
+                setButtonLoading('btnPublish', false);
             }
         }
 
-        // Health check on page load
-        window.addEventListener('load', async () => {
+        async function checkHealth(showFeedback = false) {
+            const pill = document.getElementById('healthPill');
+            const text = document.getElementById('healthText');
+            pill.className = 'health-pill';
+            text.textContent = 'Checking API…';
             try {
                 await makeRequest('/health');
-                console.log('✅ Backend is running and healthy');
-            } catch (error) {
-                console.error('❌ Backend is not running:', error.message);
-                alert('⚠️ Backend server is not running. Please start the Flask server first.');
+                pill.className = 'health-pill online';
+                text.textContent = 'API Online';
+                if (showFeedback) showToast('Backend is healthy and responding', 'success');
+            } catch {
+                pill.className = 'health-pill offline';
+                text.textContent = 'API Offline';
+                if (showFeedback) showToast('Unable to reach /api/health', 'error');
             }
-        });
+        }
+
+        // Character counter for Publish textarea
+        const postContentEl = document.getElementById('postContent');
+        const charCountEl = document.getElementById('charCount');
+        function updateCharCount() {
+            charCountEl.textContent = `${postContentEl.value.length} chars`;
+        }
+        postContentEl.addEventListener('input', updateCharCount);
+        updateCharCount();
+
+        // Check backend health on load
+        window.addEventListener('load', () => checkHealth(false));
     </script>
 </body>
-</html> 
+</html>
